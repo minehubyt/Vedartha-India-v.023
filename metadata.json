@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Vedartha India LLP v.23",
+  "description": "A high-fidelity replica of the Deloitte global website featuring smooth Framer Motion animations, a responsive design, and an integrated Gemini-powered Insight Assistant.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
