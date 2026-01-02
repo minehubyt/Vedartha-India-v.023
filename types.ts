@@ -31,6 +31,16 @@ export interface ArticleCard {
   description: string;
   imageUrl: string;
   tag?: string;
+  // Author & PDF extension
+  authorName?: string;
+  authorRole?: string;
+  authorImage?: string;
+  authorEmail?: string;
+  authorLinkedin?: string;
+  authorWhatsapp?: string;
+  pdfUrl?: string;
+  publishDate?: string;
+  readTime?: string;
 }
 
 export interface ServiceItem {

@@ -18,6 +18,7 @@ import RFPPage from './pages/RFPPage';
 import AboutPage from './pages/AboutPage';
 import InsightsPage from './pages/InsightsPage';
 import InsightPostPage from './pages/InsightPostPage';
+import AuthorDetailPage from './pages/AuthorDetailPage';
 import OfficesPage from './pages/OfficesPage';
 import OfficeDetailPage from './pages/OfficeDetailPage';
 import ReportsPage from './pages/ReportsPage';
@@ -28,6 +29,7 @@ import CaseStudiesListingPage from './pages/CaseStudiesListingPage';
 import CaseStudyDetailPage from './pages/CaseStudyDetailPage';
 import ServicesOverviewPage from './pages/ServicesOverviewPage';
 import AdminPortal from './pages/AdminPortal';
+import { ArticleCard } from './types';
 
 // Service Pages
 import AuditAssurancePage from './pages/AuditAssurancePage';
@@ -39,18 +41,19 @@ import LegalGovernancePage from './pages/LegalGovernancePage';
 import ForensicDisputePage from './pages/ForensicDisputePage';
 import ESGSustainabilityPage from './pages/ESGSustainabilityPage';
 
-type Page = 'home' | 'legal' | 'purpose-values' | 'contact-us' | 'rfp' | 'about' | 'insights' | 'insight-post' | 'offices' | 'office-detail' | 'reports' | 'articles' | 'podcasts' | 'careers' | 'case-studies' | 'case-study-detail' | 'services-overview' | 'admin' |
+type Page = 'home' | 'legal' | 'purpose-values' | 'contact-us' | 'rfp' | 'about' | 'insights' | 'insight-post' | 'author-detail' | 'offices' | 'office-detail' | 'reports' | 'articles' | 'podcasts' | 'careers' | 'case-studies' | 'case-study-detail' | 'services-overview' | 'admin' |
              'audit-assurance' | 'tax-regulatory' | 'risk-advisory' | 'deal-advisory' | 'consulting-strategy' | 'legal-governance' | 'forensic-dispute' | 'esg-sustainability';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [selectedOfficeId, setSelectedOfficeId] = useState<string | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<ArticleCard | null>(null);
+  const [selectedAuthor, setSelectedAuthor] = useState<any>(null);
   const [isReady, setIsReady] = useState(false);
   const [firebaseData, setFirebaseData] = useState<any>({});
 
   useEffect(() => {
     const timer = setTimeout(() => setIsReady(true), 100);
-    // Fetch Global Data
     const dataRef = ref(db, '/');
     onValue(dataRef, (snapshot) => {
       setFirebaseData(snapshot.val() || {});
@@ -58,11 +61,17 @@ const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const navigateTo = (page: Page, params?: { id?: string }) => {
+  const navigateTo = (page: Page, params?: { id?: string, article?: ArticleCard, author?: any }) => {
     window.scrollTo(0, 0);
     if (params?.id) {
       setSelectedOfficeId(params.id);
       window.location.hash = `${page}?id=${params.id}`;
+    } else if (params?.article) {
+      setSelectedArticle(params.article);
+      window.location.hash = page;
+    } else if (params?.author) {
+      setSelectedAuthor(params.author);
+      window.location.hash = page;
     } else {
       window.location.hash = page === 'home' ? '' : page;
     }
@@ -71,34 +80,23 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const handlePopState = () => {
-      window.scrollTo(0, 0);
       const hash = window.location.hash.replace('#', '');
-      const [path, query] = hash.split('?');
-      const params = new URLSearchParams(query);
-      const officeId = params.get('id');
-
+      const [path] = hash.split('?');
       const validPages: Page[] = [
-        'home', 'legal', 'purpose-values', 'contact-us', 'rfp', 'about', 'insights', 'insight-post', 
+        'home', 'legal', 'purpose-values', 'contact-us', 'rfp', 'about', 'insights', 'insight-post', 'author-detail',
         'offices', 'office-detail', 'reports', 'articles', 'podcasts', 'careers', 'case-studies', 'case-study-detail', 'services-overview', 'admin',
         'audit-assurance', 'tax-regulatory', 'risk-advisory', 'deal-advisory', 'consulting-strategy', 'legal-governance', 'forensic-dispute', 'esg-sustainability'
       ];
-      
       if (validPages.includes(path as Page)) {
-        if (path === 'office-detail' && officeId) {
-          setSelectedOfficeId(officeId);
-        }
         setCurrentPage(path as Page);
       } else {
         setCurrentPage('home');
       }
     };
-
-    handlePopState();
     window.addEventListener('hashchange', handlePopState);
     return () => window.removeEventListener('hashchange', handlePopState);
   }, []);
 
-  // Form Submission Handlers
   const handleRFPSubmit = async (formData: any) => {
     const rfpRef = push(ref(db, '/rfps'));
     await set(rfpRef, { ...formData, createdAt: Date.now() });
@@ -154,8 +152,21 @@ const App: React.FC = () => {
             {currentPage === 'contact-us' && <ContactUsPage onSubmit={handleContactSubmit} />}
             {currentPage === 'rfp' && <RFPPage onSubmit={handleRFPSubmit} />}
             {currentPage === 'about' && <AboutPage />}
-            {currentPage === 'insights' && <InsightsPage items={firebaseData.insights} onArticleClick={() => navigateTo('insight-post')} />}
-            {currentPage === 'insight-post' && <InsightPostPage onBack={() => navigateTo('insights')} />}
+            {currentPage === 'insights' && <InsightsPage items={firebaseData.insights} onArticleClick={(art) => navigateTo('insight-post', { article: art })} />}
+            {currentPage === 'insight-post' && selectedArticle && (
+              <InsightPostPage 
+                article={selectedArticle} 
+                onBack={() => navigateTo('insights')} 
+                onAuthorClick={(auth) => navigateTo('author-detail', { author: auth })} 
+              />
+            )}
+            {currentPage === 'author-detail' && selectedAuthor && (
+              <AuthorDetailPage 
+                author={selectedAuthor} 
+                onBack={() => navigateTo('insight-post', { article: selectedAuthor })} 
+                onArticleClick={() => navigateTo('insight-post', { article: selectedAuthor })}
+              />
+            )}
             {currentPage === 'offices' && <OfficesPage items={firebaseData.offices} onOfficeSelect={(id) => navigateTo('office-detail', { id })} />}
             {currentPage === 'office-detail' && <OfficeDetailPage officeId={selectedOfficeId} onBack={() => navigateTo('offices')} />}
             {currentPage === 'reports' && <ReportsPage items={firebaseData.insights} />}

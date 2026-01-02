@@ -1,6 +1,8 @@
+
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight, Search, Filter, Headphones, MonitorPlay, FileText, ArrowRight, Share2, Mail, Bell } from 'lucide-react';
+import { Search, Filter, ArrowRight } from 'lucide-react';
+import { ArticleCard } from '../types';
 
 const TOPICS = [
   'All Insights', 'Artificial Intelligence', 'Sustainability', 'Cloud', 'Future of Work', 
@@ -9,13 +11,11 @@ const TOPICS = [
 
 interface InsightsPageProps {
   items?: Record<string, any>;
-  onArticleClick?: () => void;
+  onArticleClick?: (article: ArticleCard) => void;
 }
 
 const InsightsPage: React.FC<InsightsPageProps> = ({ items, onArticleClick }) => {
   const [activeTopic, setActiveTopic] = useState('All Insights');
-  // Fix: Spread types may only be created from object types. 
-  // Casting 'val' to any ensures it's treatable as a spreadable object.
   const insightList = items ? Object.entries(items).map(([id, val]) => ({ id, ...(val as any) })) : [];
 
   return (
@@ -79,7 +79,7 @@ const InsightsPage: React.FC<InsightsPageProps> = ({ items, onArticleClick }) =>
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 }}
-                onClick={onArticleClick}
+                onClick={() => onArticleClick?.(item)}
                 className="bg-white rounded-sm border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col group cursor-pointer overflow-hidden"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
@@ -90,7 +90,10 @@ const InsightsPage: React.FC<InsightsPageProps> = ({ items, onArticleClick }) =>
                   <h3 className="text-2xl font-black tracking-tight group-hover:text-[#86BC25] transition-colors mb-4 uppercase leading-tight">{item.title}</h3>
                   <p className="text-sm text-gray-500 font-light leading-relaxed mb-8">{item.description}</p>
                   <div className="mt-auto pt-6 border-t border-gray-50 flex items-center justify-between">
-                    <span className="text-[9px] font-black uppercase tracking-widest">Read Article</span>
+                    <div className="flex flex-col">
+                      <span className="text-[9px] font-black uppercase tracking-widest">Read Article</span>
+                      {item.authorName && <span className="text-[9px] text-[#86BC25] font-bold uppercase mt-1">By {item.authorName}</span>}
+                    </div>
                     <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
                   </div>
                 </div>

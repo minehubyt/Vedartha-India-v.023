@@ -53,7 +53,7 @@ const Footer: React.FC<FooterProps> = ({ onLegalClick, onHomeClick, onContactCli
               <h5 className="font-bold text-xl mb-8 text-gray-200">Our thinking</h5>
               <ul className="space-y-5 text-gray-400 text-sm font-medium">
                 <li><a href="#" className="hover:text-white transition-colors">Overview</a></li>
-                <li><a href="#" className="text-white hover:text-deloitte-green transition-colors border-b-2 border-deloitte-green pb-1">Vedartha Insights</a></li>
+                <li><a href="#" className="text-white hover:text-deloitte-green transition-colors pb-1 border-deloitte-green">Vedartha Insights</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Dbriefs</a></li>
               </ul>
             </div>
@@ -97,26 +97,26 @@ const Footer: React.FC<FooterProps> = ({ onLegalClick, onHomeClick, onContactCli
       <div className="bg-white text-black py-16">
         <div className="container mx-auto px-6 lg:px-[8vw] max-w-[1800px]">
           <div className="flex flex-wrap gap-x-10 gap-y-4 text-[14px] font-bold mb-8">
-            <button onClick={onLegalClick} className="hover:underline">Terms of Use</button>
-            <button onClick={onLegalClick} className="hover:underline">Privacy</button>
-            <a href="#" className="text-[#0076A8] hover:underline">Data Privacy Framework</a>
-            <button onClick={onLegalClick} className="hover:underline flex items-center gap-1">Cookie Notice <ExternalLink size={14} /></button>
-            <a href="#" className="hover:underline">Cookie Settings</a>
+            <button onClick={onLegalClick} className="hover:text-[#0076A8] transition-colors">Terms of Use</button>
+            <button onClick={onLegalClick} className="hover:text-[#0076A8] transition-colors">Privacy</button>
+            <a href="#" className="text-[#0076A8] hover:text-black transition-colors">Data Privacy Framework</a>
+            <button onClick={onLegalClick} className="hover:text-[#0076A8] transition-colors flex items-center gap-1">Cookie Notice <ExternalLink size={14} /></button>
+            <a href="#" className="hover:text-[#0076A8] transition-colors">Cookie Settings</a>
           </div>
           
           <div className="flex flex-wrap gap-x-10 gap-y-4 text-[14px] font-bold mb-8">
-            <a href="#" className="hover:underline">Legal Information for Job Seekers</a>
-            <a href="#" className="hover:underline">Labor Condition Applications</a>
+            <a href="#" className="hover:text-[#0076A8] transition-colors">Legal Information for Job Seekers</a>
+            <a href="#" className="hover:text-[#0076A8] transition-colors">Labor Condition Applications</a>
           </div>
 
           <div className="text-[14px] font-bold mb-12">
-            <a href="#" className="hover:underline">Do Not Sell or Share My Personal Information</a>
+            <a href="#" className="hover:text-[#0076A8] transition-colors">Do Not Sell or Share My Personal Information</a>
           </div>
 
           <div className="text-[13px] text-gray-800 space-y-6 max-w-6xl">
-            <p className="mb-4">© 2026. See <button onClick={onLegalClick} className="text-[#0076A8] hover:underline font-bold">Terms of Use</button> for more information.</p>
+            <p className="mb-4">© 2026. See <button onClick={onLegalClick} className="text-[#0076A8] hover:text-black transition-colors font-bold">Terms of Use</button> for more information.</p>
             <p className="leading-relaxed">
-              Vedartha refers to one or more of Vedartha International Limited and its global network of firms. Each firm is a legally separate and independent entity. Vedartha Global does not provide services to clients directly. Please see <a href="#" className="text-[#0076A8] hover:underline font-bold">www.vedartha.com/about</a> to learn more about our global network.
+              Vedartha refers to one or more of Vedartha International Limited and its global network of firms. Each firm is a legally separate and independent entity. Vedartha Global does not provide services to clients directly. Please see <a href="#" className="text-[#0076A8] hover:text-black transition-colors font-bold">www.vedartha.com/about</a> to learn more about our global network.
             </p>
           </div>
         </div>
