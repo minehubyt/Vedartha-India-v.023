@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Briefcase, Headphones, MapPin, 
   Mail, LogOut, Plus, Trash2, Edit3, Save, X, Loader2, Lock,
   ChevronRight, ArrowLeft, Globe, Zap, Image as ImageIcon,
-  Menu as MenuIcon
+  Menu as MenuIcon, ShieldCheck
 } from 'lucide-react';
 import { auth, db } from '../services/firebase';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut, User } from 'firebase/auth';
@@ -19,6 +19,7 @@ const AdminPortal: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<Category>('insights');
   const [data, setData] = useState<any>({});
   const [isAdding, setIsAdding] = useState(false);
@@ -27,13 +28,20 @@ const AdminPortal: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
+    // Flash/Splash screen timer
+    const splashTimer = setTimeout(() => setShowSplash(false), 2000);
+    
     const unsub = onAuthStateChanged(auth, (currUser) => {
       if (!isLocalAdmin) {
         setUser(currUser);
       }
       setLoading(false);
     });
-    return () => unsub();
+    
+    return () => {
+      unsub();
+      clearTimeout(splashTimer);
+    };
   }, [isLocalAdmin]);
 
   useEffect(() => {
@@ -69,6 +77,10 @@ const AdminPortal: React.FC = () => {
     setIsLocalAdmin(false);
     setUser(null);
     signOut(auth);
+  };
+
+  const exitPortal = () => {
+    window.location.hash = '';
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -109,62 +121,109 @@ const AdminPortal: React.FC = () => {
 
   const isAuthenticated = user || isLocalAdmin;
 
+  // 1. Flash Screen
+  if (showSplash) return (
+    <div className="fixed inset-0 z-[1000] bg-black flex flex-col items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 1.1 }}
+        className="flex flex-col items-center"
+      >
+        <div className="w-24 h-24 bg-[#86BC25] rounded-3xl flex items-center justify-center mb-8 shadow-2xl shadow-[#86BC25]/20 overflow-hidden">
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          >
+             <ShieldCheck size={48} className="text-black" />
+          </motion.div>
+        </div>
+        <h1 className="text-white text-xl font-black uppercase tracking-[0.5em] mb-4">Vedartha</h1>
+        <div className="w-32 h-[1px] bg-white/10 relative overflow-hidden">
+          <motion.div 
+            initial={{ x: '-100%' }}
+            animate={{ x: '100%' }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 bg-[#86BC25]"
+          />
+        </div>
+        <p className="text-gray-500 text-[10px] font-black uppercase tracking-widest mt-6">Establishing Secure Uplink</p>
+      </motion.div>
+    </div>
+  );
+
+  // 2. Loading State (Auth Check)
   if (loading) return (
     <div className="h-screen bg-black flex items-center justify-center">
       <Loader2 size={48} className="animate-spin text-[#86BC25]" />
     </div>
   );
 
+  // 3. Login Screen
   if (!isAuthenticated) return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 pt-24">
+    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#86BC25]/5 rounded-full blur-[150px] -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-[#86BC25]/5 rounded-full blur-[120px] translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full bg-white rounded-3xl p-8 md:p-10 shadow-2xl"
+        className="max-w-md w-full bg-white rounded-[2.5rem] p-10 shadow-2xl relative z-10"
       >
+        {/* Close Button */}
+        <button 
+          onClick={exitPortal}
+          className="absolute top-6 right-6 p-2 bg-gray-50 rounded-full text-gray-400 hover:text-black hover:bg-gray-100 transition-all"
+        >
+          <X size={20} />
+        </button>
+
         <div className="flex justify-center mb-8">
-          <div className="w-16 h-16 bg-[#86BC25] rounded-2xl flex items-center justify-center shadow-xl shadow-[#86BC25]/20">
-            <Lock size={32} className="text-black" />
+          <div className="w-16 h-16 bg-black rounded-2xl flex items-center justify-center shadow-xl shadow-black/10">
+            <Lock size={28} className="text-[#86BC25]" />
           </div>
         </div>
-        <h2 className="text-2xl md:text-3xl font-black text-center mb-2 uppercase tracking-tighter">Partner Portal</h2>
-        <p className="text-gray-500 text-center mb-10 text-sm font-light">Secure access for Vedartha Global administrators.</p>
+        
+        <h2 className="text-3xl font-black text-center mb-2 uppercase tracking-tighter">Network Access</h2>
+        <p className="text-gray-500 text-center mb-10 text-xs font-light uppercase tracking-widest">Global Admin Gateway</p>
         
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">Email / Username</label>
+            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">Identifier</label>
             <input 
               type="text" value={email} onChange={(e) => setEmail(e.target.value)} required
-              className="w-full bg-gray-50 border border-gray-100 rounded-xl py-4 px-6 outline-none focus:border-[#86BC25] transition-all"
-              placeholder="e.g. admin"
+              className="w-full bg-gray-50 border border-gray-100 rounded-xl py-4 px-6 outline-none focus:border-[#86BC25] transition-all text-sm"
+              placeholder="Username or Email"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">Security Key</label>
+            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">Security Token</label>
             <input 
               type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
-              className="w-full bg-gray-50 border border-gray-100 rounded-xl py-4 px-6 outline-none focus:border-[#86BC25] transition-all"
-              placeholder="e.g. admin"
+              className="w-full bg-gray-50 border border-gray-100 rounded-xl py-4 px-6 outline-none focus:border-[#86BC25] transition-all text-sm"
+              placeholder="Key Phrase"
             />
           </div>
           <button 
             type="submit"
-            className="w-full bg-black text-white py-5 rounded-xl font-black uppercase tracking-widest text-sm hover:bg-[#86BC25] hover:text-black transition-all shadow-xl"
+            className="w-full bg-black text-white py-5 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-[#86BC25] hover:text-black transition-all shadow-xl mt-4"
           >
-            Authenticate
+            Request Access
           </button>
         </form>
       </motion.div>
     </div>
   );
 
+  // 4. Main Admin Interface
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col lg:flex-row">
       {/* Mobile Header Bar */}
       <div className="lg:hidden bg-black text-white p-4 flex items-center justify-between sticky top-0 z-[60] border-b border-white/10">
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-[#86BC25] rounded-lg flex items-center justify-center font-black text-black text-xs">V</div>
-          <span className="font-black uppercase tracking-tighter text-sm">Vedartha Management</span>
+          <span className="font-black uppercase tracking-tighter text-sm">Network Admin</span>
         </div>
         <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 text-white">
           {isSidebarOpen ? <X size={24} /> : <MenuIcon size={24} />}
@@ -192,7 +251,7 @@ const AdminPortal: React.FC = () => {
         <div className="mb-12 hidden lg:flex items-center space-x-4">
           <div className="w-12 h-12 bg-[#86BC25] rounded-xl flex items-center justify-center font-black text-black">V</div>
           <div>
-            <h1 className="font-black uppercase tracking-tighter leading-none">Vedartha</h1>
+            <h1 className="font-black uppercase tracking-tighter leading-none">Network</h1>
             <span className="text-[10px] text-gray-500 uppercase font-bold tracking-[0.2em]">Management</span>
           </div>
         </div>
@@ -228,7 +287,7 @@ const AdminPortal: React.FC = () => {
             <div className="w-10 h-10 rounded-full bg-gray-800 flex-shrink-0" />
             <div className="flex flex-col overflow-hidden">
               <span className="text-xs font-bold truncate">{isLocalAdmin ? 'admin (Bypass)' : user?.email}</span>
-              <span className="text-[10px] text-[#86BC25] uppercase font-black tracking-widest">Global Admin</span>
+              <span className="text-[10px] text-[#86BC25] uppercase font-black tracking-widest">Access Granted</span>
             </div>
           </div>
           <button 

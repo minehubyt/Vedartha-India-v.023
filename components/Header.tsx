@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Globe, Menu, X, ChevronDown, ChevronRight, ArrowRight, FilePlus, Headphones, UserCircle } from 'lucide-react';
+import { Search, Globe, Menu, X, ChevronDown, ChevronRight, ArrowRight, FilePlus, Headphones, User } from 'lucide-react';
 import { NAV_ITEMS } from '../constants';
 
 interface HeaderProps {
@@ -90,7 +90,7 @@ const Header: React.FC<HeaderProps> = ({ onLogoClick, onLinkClick }) => {
         className={`fixed top-0 left-0 right-0 z-[250] border-b transition-all duration-300 ${scrolled || activeTab ? 'border-white/10 shadow-lg' : 'border-transparent'}`}
       >
         <div className="container mx-auto px-4 md:px-6 lg:px-[8vw] flex items-center justify-between max-w-[1800px] h-[60px] md:h-[70px]">
-          <div className="flex items-center space-x-4 md:space-x-12 h-full">
+          <div className="flex items-center space-x-4 md:space-x-8 h-full">
             <div 
               onClick={() => { setMobileMenuOpen(false); onLogoClick?.(); setActiveTab(null); }}
               className="flex items-center cursor-pointer flex-shrink-0"
@@ -102,7 +102,7 @@ const Header: React.FC<HeaderProps> = ({ onLogoClick, onLinkClick }) => {
               />
             </div>
 
-            <nav className="hidden lg:flex items-center space-x-8 h-full">
+            <nav className="hidden lg:flex items-center space-x-5 h-full">
               {NAV_ITEMS.map((item) => (
                 <div key={item.label} className="relative h-full flex items-center">
                   <button 
@@ -114,14 +114,14 @@ const Header: React.FC<HeaderProps> = ({ onLogoClick, onLinkClick }) => {
                         onLinkClick?.(resolvePath(item.label));
                       }
                     }}
-                    className={`text-[15px] font-bold flex items-center space-x-2 transition-all group h-full ${
+                    className={`text-[14px] font-bold flex items-center space-x-1.5 transition-all group h-full ${
                       activeTab === item.label ? 'text-[#86BC25]' : 'text-white hover:text-white/70'
                     }`}
                   >
                     <span>{item.label}</span>
                     {item.children && (
                       <ChevronDown 
-                        size={14} 
+                        size={12} 
                         className={`transition-transform duration-500 ${activeTab === item.label ? 'rotate-180 text-[#86BC25]' : 'group-hover:translate-y-0.5'}`} 
                       />
                     )}
@@ -131,22 +131,22 @@ const Header: React.FC<HeaderProps> = ({ onLogoClick, onLinkClick }) => {
             </nav>
           </div>
 
-          <div className="flex items-center space-x-2 md:space-x-6 text-white h-full">
-            <div className="hidden lg:flex items-center space-x-6 h-full font-bold uppercase tracking-[0.15em] text-[13px]">
-              <div 
-                onClick={() => onLinkClick?.('admin')}
-                className="flex items-center space-x-2 cursor-pointer group hover:text-[#86BC25] transition-colors border border-white/20 rounded-full px-4 py-1.5"
-              >
-                <UserCircle size={18} strokeWidth={2.5} />
-                <span>Partner Portal</span>
-              </div>
-              <div className="flex items-center space-x-2 cursor-pointer group hover:text-[#86BC25] transition-colors">
-                <Search size={18} strokeWidth={2.5} />
+          <div className="flex items-center space-x-2 md:space-x-4 text-white h-full">
+            <div className="hidden lg:flex items-center space-x-5 h-full font-bold uppercase tracking-[0.12em] text-[13px]">
+              <div className="flex items-center space-x-1.5 cursor-pointer group hover:text-[#86BC25] transition-colors">
+                <Search size={16} strokeWidth={2.5} />
                 <span>Search</span>
               </div>
-              <div className="flex items-center space-x-2 cursor-pointer group hover:text-[#86BC25] transition-colors">
-                <Globe size={18} strokeWidth={2.5} />
-                <span className="flex items-center">Global <ChevronDown size={12} className="ml-1" /></span>
+              <div className="flex items-center space-x-1.5 cursor-pointer group hover:text-[#86BC25] transition-colors">
+                <Globe size={16} strokeWidth={2.5} />
+                <span className="flex items-center">Global <ChevronDown size={10} className="ml-1" /></span>
+              </div>
+              <div 
+                onClick={() => onLinkClick?.('admin')}
+                className="flex items-center justify-center cursor-pointer hover:text-[#86BC25] transition-colors p-1"
+                title="Partner Portal"
+              >
+                <User size={20} strokeWidth={2.5} />
               </div>
             </div>
             
@@ -348,9 +348,10 @@ const Header: React.FC<HeaderProps> = ({ onLogoClick, onLinkClick }) => {
               <div className="pt-8 space-y-4">
                 <button 
                   onClick={() => handleMobileLinkClick('admin')}
-                  className="w-full p-6 bg-white/10 text-[#86BC25] font-black uppercase tracking-widest text-sm rounded-xl border border-[#86BC25]/20 mb-4"
+                  className="w-full p-6 bg-white/10 text-[#86BC25] font-black uppercase tracking-widest text-sm rounded-xl border border-[#86BC25]/20 mb-4 flex items-center justify-center space-x-3"
                 >
-                  Partner Login
+                  <User size={20} />
+                  <span>Partner Login</span>
                 </button>
                 <button 
                   onClick={() => handleMobileLinkClick('rfp')}
